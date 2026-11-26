@@ -1,9 +1,4 @@
-; =====================================================================
-; const.asm - numbers for screen, colours, tiles, sprites and camera (Modules 1-6)
-; written by: Ali
-; =====================================================================
 
-; ===== true / false =====
 TRUE            equ 1               ; flag on
 FALSE           equ 0               ; flag off
 
