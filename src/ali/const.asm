@@ -1,13 +1,8 @@
-; =====================================================================
-; const.asm - numbers for screen, colours, tiles, sprites and camera (Modules 1-6)
-; written by: Ali
-; =====================================================================
 
-; ===== true / false =====
 TRUE            equ 1               ; flag on
 FALSE           equ 0               ; flag off
 
-; ===== characters =====
+; --- characters ---
 CH_SPACE        equ 32              ; empty cell
 CH_HEART        equ 3               ; heart for health
 CH_FULL         equ 219             ; full block
@@ -20,10 +15,10 @@ CH_POLE         equ 186             ; double line for the flag pole
 CH_QUESTION     equ '?'             ; question mark on "?" blocks
 
 
-; ===== DOS and BIOS services =====
+; --- DOS and BIOS services ---
 DOS_INT         equ 21h             ; DOS interrupt
-DOS_GET_VECTOR  equ 35h             ; get interrupt vector
-DOS_SET_VECTOR  equ 25h             ; set interrupt vector
+DOS_GET_VECTOR  equ 35h             ; stor's the game's routine for input
+DOS_SET_VECTOR  equ 25h             ; stor's the dos routine for input
 DOS_EXIT        equ 4Ch             ; end program
 EXIT_CODE_OK    equ 00h             ; return code 0
 
@@ -34,18 +29,18 @@ VIDEO_BLINK     equ 1003h           ; blink on/off service
 BLINK_OFF       equ 00h             ; 0 = bright back colours, no blink
 CURSOR_HIDE     equ 2000h           ; cursor shape that hides it
 
-; ===== text screen =====
+; --- text screen ---
 VIDEO_SEG       equ 0B800h          ; text video memory
 MODE_TEXT       equ 03h             ; 80 x 25 colour text
 SCREEN_COLS     equ 80              ; columns on screen
 SCREEN_ROWS     equ 25              ; rows on screen
 SCREEN_CELLS    equ 2000            ; 80 * 25 cells
 BYTES_PER_ROW   equ 160             ; 80 cells * 2 bytes
-ROW_SHIFT_128   equ 7               ; row * 128
+ROW_SHIFT_128   equ 7               ; row * 128 : to avoid mul, to use shifts
 ROW_SHIFT_32    equ 5               ; row * 32
 BLANK_CELL      equ 0720h           ; space, grey on black
 
-; ===== colours =====
+; --- colours ---
 COL_BLACK       equ 0
 COL_BLUE        equ 1
 COL_GREEN       equ 2
@@ -66,16 +61,16 @@ FG              equ 256             ; colour * FG = text colour of a cell
 BG              equ 4096            ; colour * BG = back colour of a cell
 BG_MASK         equ 0F0h            ; back colour bits of the colour byte
 
-; ===== ready made cells =====
-SKY_CELL        equ CH_SPACE + COL_WHITE*FG + COL_LBLUE*BG
+; --- ready made cells ---
+SKY_CELL        equ CH_SPACE + COL_LBLUE*BG ; for sky
 
-; ===== virtual pixels (game logic uses 320 x 200) =====
-SCREEN_W        equ 320             ; screen width in pixels
+; --- virtual pixels (game logic uses 320 x 200) ---
+SCREEN_W        equ 320             ; screen width in pixels   (converted to move the game in slow speed)
 SCREEN_H        equ 200             ; screen height in pixels
 PX_TO_COL_SHIFT equ 2               ; column = x / 4
 PX_TO_ROW_SHIFT equ 3               ; row = y / 8
 
-; ===== tiles and map =====
+; --- tiles and map ---
 TILE_SIZE       equ 16              ; tile size in pixels
 TILE_SHIFT      equ 4               ; tile = pixel / 16
 TILE_MASK       equ 15              ; pixel inside a tile
@@ -93,7 +88,7 @@ LEVEL_W_PX      equ 960             ; level width in pixels
 HUD_H           equ 16              ; HUD height in pixels
 GROUND_ROW      equ 10              ; first ground row
 
-; ===== tile codes =====
+; --- tile codes ---
 T_SKY           equ 0               ; sky
 T_GROUND        equ 1               ; ground
 T_BRICK         equ 2               ; brick
@@ -109,7 +104,7 @@ T_COIN          equ 11              ; coin
 T_FLAG          equ 12              ; flag pole
 T_FLAG_TOP      equ 13              ; flag pole with the flag
 
-; ===== tile picture cells =====
+; --- tile picture cells ---
 GROUND_CELL     equ CH_SHADE3 + COL_BROWN*FG + COL_RED*BG      ; brown/red dirt
 BRICK_CELL      equ CH_UPPER + COL_RED*FG + COL_BLACK*BG       ; red brick over dark line
 MORTAR_CELL     equ CH_FULL + COL_BLACK*FG                     ; dark line between bricks
@@ -128,7 +123,7 @@ FLAG_FULL       equ CH_FULL + COL_LGREEN*FG                    ; flag cloth
 FLAG_LOW        equ CH_LOWER + COL_LGREEN*FG + COL_LBLUE*BG    ; flag lower half
 FLAG_HIGH       equ CH_UPPER + COL_LGREEN*FG + COL_LBLUE*BG    ; flag upper half
 
-; ===== sprites =====
+; --- sprites ---
 SPRITE_W        equ 0               ; offset of width in a sprite
 SPRITE_H        equ 2               ; offset of height in a sprite
 SPRITE_HEADER   equ 4               ; cells start after width and height
