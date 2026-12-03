@@ -1,10 +1,4 @@
-; =====================================================================
-; keyboard.asm - Module 7 - keyboard interrupt and input flags
-; written by: Subhan
-; =====================================================================
 
-; InstallKeyboard - saves the old INT 9 and puts ours in
-; input: none
 InstallKeyboard:
                 push bp
                 mov  bp, sp
@@ -13,14 +7,14 @@ InstallKeyboard:
                 push dx
                 push es
 
-                ; save the old handler (ES:BX)
+                ; save the old handler 
                 mov  ah, DOS_GET_VECTOR
                 mov  al, KEYBOARD_INT
                 int  DOS_INT
                 mov  [oldKeyboardISR], bx
                 mov  [oldKeyboardISR+2], es
 
-                ; put our handler (DS:DX)
+                ; put our handler 
                 mov  ah, DOS_SET_VECTOR
                 mov  al, KEYBOARD_INT
                 mov  dx, KeyboardISR
@@ -33,8 +27,7 @@ InstallKeyboard:
                 pop  bp
                 ret
 
-; RestoreKeyboard - puts the old INT 9 back
-; input: none
+
 RestoreKeyboard:
                 push bp
                 mov  bp, sp
@@ -44,6 +37,7 @@ RestoreKeyboard:
 
                 ; DS:DX = old handler
                 mov  ah, DOS_SET_VECTOR
+
                 mov  al, KEYBOARD_INT
                 lds  dx, [oldKeyboardISR]
                 int  DOS_INT
@@ -54,33 +48,27 @@ RestoreKeyboard:
                 pop  bp
                 ret
 
-; KeyboardISR - our INT 9: runs on every key press and release
-; (interrupt handler: no stack inputs, ends with iret)
+
 KeyboardISR:
                 push ax
                 push bx
                 push ds
 
-                ; use our own data segment
                 push cs
                 pop  ds
 
-                ; read the scan code
                 in   al, KEYBOARD_PORT
 
-                ; E0 byte: remember it and wait for the next byte
                 cmp  al, KEY_EXTENDED
                 jne  KeyboardISR_code
                 mov  byte [extendedKey], TRUE
                 jmp  KeyboardISR_eoi
 
 KeyboardISR_code:
-                ; key number without the release bit
                 mov  bl, al
                 and  bl, KEY_CODE_MASK
                 mov  bh, 0
 
-                ; shift sent after E0 is fake, skip it
                 mov  ah, [extendedKey]
                 mov  byte [extendedKey], FALSE
                 cmp  ah, TRUE
@@ -113,8 +101,6 @@ KeyboardISR_eoi:
                 pop  ax
                 iret
 
-; Input - turns keys into flags
-; input: none
 Input:
                 push bp
                 mov  bp, sp
