@@ -7,20 +7,40 @@ Computer Organization and Assembly Language course. Assembled with NASM into `MA
 
 | Member | Roll number | Modules built |
 |---|---|---|
-| Ali | 25F-0837 | _to fill in_ |
-| Subhan | _to fill in_ | _to fill in_ |
-| Tufail | _to fill in_ | _to fill in_ |
+| Ali | 25F-0837 | 1-6: skeleton, video, map and tiles, sprites, frame buffer, camera; GitHub repo |
+| Subhan | _to fill in_ | 7-10: keyboard handler, timer and clock, Mario physics, collision |
+| Tufail | _to fill in_ | 11-14: enemies and shells, blocks/coins/mushroom, score and HUD, screens and menus |
+| All three | | 15: death, win, restart, clean exit; testing, README and report |
 
 ## Files
 
-| File | What is in it |
-|---|---|
-| `src/mario.asm` | Main program: setup, interrupt handlers, game loop, every subroutine |
-| `src/data.asm` | All variables, level map, tile pictures, sprites, enemy start table, texts, frame buffer |
-| `src/constant.asm` | Every fixed number (`EQU` only: screen, colours, tiles, keys, physics, limits, states) |
-| `build.bat` | Builds `MARIO.COM` and the listing `mario.lst` |
+Each member's work is in their own folder. Every folder has its own numbers (`const.asm`, `EQU` only),
+its own variables and pictures (`data.asm`) and its code files.
 
-`constant.asm` has an 8-letter name because DOSBox 0.74 only sees DOS 8.3 file names.
+| File | Module | What is in it |
+|---|---|---|
+| `src/mario.asm` | 1 | Main file: includes every other file, then the game loop |
+| `src/ali/const.asm`, `src/ali/data.asm` | 1-6 | Screen, colour, tile and sprite numbers; level map, tile and sprite pictures, frame buffer |
+| `src/ali/skeleton.asm` | 1 | `SetupGame`, `ShutdownGame` |
+| `src/ali/screen.asm` | 2 | `CellOffset`, `IsCellOnScreen`, `PutCell`, `FillRect` |
+| `src/ali/map.asm` | 3 | `DrawTile`, `DrawMap`, `DrawMapRow`, `GetMapTile`, `GetTile`, `ResetMap` |
+| `src/ali/sprites.asm` | 4 | `DrawSprite` and its helpers, `DrawMario` |
+| `src/ali/buffer.asm` | 5 | `ClearBuffer`, `CopyBufferToScreen`, `DrawPlaying` |
+| `src/ali/camera.asm` | 6 | `UpdateCamera`, `IsOnScreenX` |
+| `src/subhan/const.asm`, `src/subhan/data.asm` | 7-10 | Key codes, timer and physics numbers; Mario, keyboard, input and timer variables |
+| `src/subhan/keyboard.asm` | 7 | INT 9 handler, install/restore, `Input` and key helpers |
+| `src/subhan/timer.asm` | 8 | INT 1Ch handler, install/restore, `WaitForTick`, `UpdateTimer` |
+| `src/subhan/physics.asm` | 9 | `UpdateMario` and walking, jumping, gravity, `MoveBySpeed` |
+| `src/subhan/collide.asm` | 10 | Tile collision, `RectsOverlap`, stomp test, flag pole test |
+| `src/tufail/const.asm`, `src/tufail/data.asm` | 11-14 | Enemy, item, score, HUD and screen numbers; enemy tables, score, texts, game state |
+| `src/tufail/enemies.asm` | 11 | Goombas, Koopas, shells, stomp chain, hurting Mario, drawing enemies |
+| `src/tufail/items.asm` | 12 | Bricks, "?" blocks, coins, mushroom |
+| `src/tufail/hud.asm` | 13 | `AddScore`, `AddCoin`, `AddLife`, number and text drawing, the HUD |
+| `src/tufail/screens.asm` | 14 | `Update` and `Draw` state chains, title, pause, life lost, level complete, game over, boxes |
+| `src/all/const.asm`, `src/all/data.asm`, `src/all/flow.asm` | 15 | Death, life lost, win sequence, new game, level reset, debug keys |
+| `build.bat` | 1 | Builds `MARIO.COM` and the listing `mario.lst` |
+
+All file and folder names have at most 8 letters, because DOSBox 0.74 only sees DOS 8.3 names.
 
 ## Build and run (DOSBox 0.74 or later)
 
