@@ -8,8 +8,8 @@ Computer Organization and Assembly Language course. Assembled with NASM into `MA
 | Member | Roll number | Modules built |
 |---|---|---|
 | Ali | 25F-0837 | 1-6: skeleton, video, map and tiles, sprites, frame buffer, camera; GitHub repo |
-| Subhan | _to fill in_ | 7-10: keyboard handler, timer and clock, Mario physics, collision |
-| Tufail | _to fill in_ | 11-14: enemies and shells, blocks/coins/mushroom, score and HUD, screens and menus |
+| Subhan | 25F0734 | 7-10: keyboard handler, timer and clock, Mario physics, collision |
+| Tufail | 25F0750 | 11-14: enemies and shells, blocks/coins/mushroom, score and HUD, screens and menus |
 | All three | | 15: death, win, restart, clean exit; testing, README and report |
 
 ## Files
