@@ -1,127 +1,134 @@
 
 InstallTimer:
-                push bp
-                mov  bp, sp
-                push ax
-                push bx
-                push dx
-                push es
+push bp
+mov bp, sp
+push ax
+push bx
+push dx
+push es
 
-                ; save the old handler (ES:BX)
-                mov  ah, DOS_GET_VECTOR
+; save the old handler (ES:BX)
+mov ah, DOS_GET_VECTOR
 
-                mov  al, TIMER_INT
-                int  DOS_INT
-                
-                mov  [oldTimerISR], bx
-                mov  [oldTimerISR+2], es
+mov al, TIMER_INT
+int DOS_INT
 
-                ; put our handler (DS:DX)
-                mov  ah, DOS_SET_VECTOR
+mov [oldTimerISR], bx
+mov [oldTimerISR+2], es
 
-                mov  al, TIMER_INT
-                mov  dx, TimerISR
-                int  DOS_INT
+; put our handler (DS:DX)
+mov ah, DOS_SET_VECTOR
+mov al, TIMER_INT
+mov dx, TimerISR
+int DOS_INT
 
-                pop  es
-                pop  dx
-                pop  bx
-                pop  ax
-                pop  bp
-                ret
+pop es
+pop dx
+pop bx
+pop ax
+pop bp
+ret
+
 
 RestoreTimer:
-                push bp
-                mov  bp, sp
-                push ax
+push bp
+mov bp, sp
+push ax
 
+push dx
+push ds
 
-                push dx
-                push ds
+; DS:DX = old handler
+mov ah, DOS_SET_VECTOR
+mov al, TIMER_INT
+lds dx, [oldTimerISR]
 
-                ; DS:DX = old handler
-                mov  ah, DOS_SET_VECTOR
+int DOS_INT
 
-                mov  al, TIMER_INT
-                lds  dx, [oldTimerISR]
-                
-                int  DOS_INT
+pop ds
+pop dx
+pop ax
+pop bp
+ret
 
-                pop  ds
-                pop  dx
-                pop  ax
-                pop  bp
-                ret
 
 TimerISR:
-                ; count one tick
-                inc  word [cs:tickCount]
-                iret
+; count one tick
+
+inc word [cs:tickCount]
+iret
+
 
 ; WaitForTick - waits for the next timer tick
 ; input: none
 WaitForTick:
-                push bp
-                mov  bp, sp
-                push ax
+push bp
+mov bp, sp
+push ax
 
 WaitForTick_loop:
-                ; wait until the tick count changes
-                mov  ax, [tickCount]
-                cmp  ax, [lastTick]
+; wait until the tick count changes
+mov ax, [tickCount]
+cmp ax, [lastTick]
 
-                je   WaitForTick_loop
 
-                ; remember this tick
-                mov  [lastTick], ax
+je WaitForTick_loop
 
-                pop  ax
-                pop  bp
-                ret
+; remember this tick
+mov [lastTick], ax
+
+pop ax
+pop bp
+ret
 
 
 UpdateTimer:
-                push bp
-                mov  bp, sp
-                push ax
+push bp
+mov bp, sp
+push ax
 
-                ; blink timer goes down every frame
-                cmp  word [invulnTimer], 0
+; blink timer goes down every frame
+cmp word [invulnTimer], 0
 
-                je   UpdateTimer_clock
-                dec  word [invulnTimer]
+je UpdateTimer_clock
+dec word [invulnTimer]
 
 UpdateTimer_clock:
-                ; one more tick in this second
-                inc  byte [ticksThisSecond]
+; one more tick in this second
 
-                ; ticks needed: 18, or 19 for every 5th second
-                mov  al, TICKS_PER_SEC
-                cmp  byte [secondPattern], LONG_SECOND
+inc byte [ticksThisSecond]
 
-                jne  UpdateTimer_check
-                mov  al, TICKS_LONG_SEC
+; ticks needed: 18, or 19 for every 5th second
+mov al, TICKS_PER_SEC
+cmp byte [secondPattern], LONG_SECOND
+
+jne UpdateTimer_check
+mov al, TICKS_LONG_SEC
 
 UpdateTimer_check:
-                cmp  [ticksThisSecond], al
-                jb   UpdateTimer_done
-                mov  byte [ticksThisSecond], 0
 
-                ; next place in the 5 second pattern
-                inc  byte [secondPattern]
-                cmp  byte [secondPattern], SECONDS_IN_PATTERN
+cmp [ticksThisSecond], al
+jb UpdateTimer_done
 
-                jb   UpdateTimer_second
-                mov  byte [secondPattern], 0
+mov byte [ticksThisSecond], 0
+
+; next place in the 5 second pattern
+inc byte [secondPattern]
+
+cmp byte [secondPattern], SECONDS_IN_PATTERN
+
+jb UpdateTimer_second
+mov byte [secondPattern], 0
 
 UpdateTimer_second:
-                ; one second less on the clock
-                cmp  word [timeLeft], 0
-                
-                je   UpdateTimer_done
-                dec  word [timeLeft]
+; one second less on the clock
+
+cmp word [timeLeft], 0
+
+je UpdateTimer_done
+dec word [timeLeft]
 
 UpdateTimer_done:
-                pop  ax
-                pop  bp
-                ret
+pop ax
+pop bp
+ret
